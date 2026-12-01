@@ -22,6 +22,8 @@ import { Toaster } from '@/components/ui/sonner'
 
 import AppSidebar from '@/components/app-sidebar'
 import ArtifactRoot from '@/components/artifact/artifact-root'
+import { ContentSettingsHost } from '@/components/content-settings-host'
+import { ContentSettingsProvider } from '@/components/content-settings-provider'
 import Header from '@/components/header'
 import { KeyboardShortcutHandler } from '@/components/keyboard-shortcut-handler'
 import { LanguageProvider } from '@/components/language-provider'
@@ -131,38 +133,41 @@ export default async function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <PostHogProvider userId={user?.id ?? null}>
-              <AppUserProvider user={user} capabilities={capabilities}>
-                <UserProvider hasUser={!!userId}>
-                  <SidebarProvider defaultOpen={false}>
-                    <LibraryProvider>
-                      <UsageBudgetProvider
-                        key={user?.id ?? 'guest'}
-                        initialUsage={initialUsage}
-                        enabled={usageBudgetEnabled}
-                      >
-                        {userId && <AppSidebar user={user} />}
-                        <KeyboardShortcutHandler />
-                        <div className="flex flex-col flex-1 min-w-0">
-                          <Header user={user} />
-                          <main className="flex flex-1 min-h-0 min-w-0 overflow-hidden">
-                            <SpacesProvider
-                              key={userId ?? 'guest'}
-                              enabled={!!userId}
-                              initialColor={initialSpaceColor}
-                            >
-                              <ArtifactRoot>{children}</ArtifactRoot>
-                            </SpacesProvider>
-                          </main>
-                        </div>
-                      </UsageBudgetProvider>
-                    </LibraryProvider>
-                  </SidebarProvider>
-                </UserProvider>
-              </AppUserProvider>
-            </PostHogProvider>
-            <Toaster />
-            {isCloudDeployment && <Analytics />}
+            <ContentSettingsProvider>
+              <PostHogProvider userId={user?.id ?? null}>
+                <AppUserProvider user={user} capabilities={capabilities}>
+                  <UserProvider hasUser={!!userId}>
+                    <SidebarProvider defaultOpen={false}>
+                      <LibraryProvider>
+                        <UsageBudgetProvider
+                          key={user?.id ?? 'guest'}
+                          initialUsage={initialUsage}
+                          enabled={usageBudgetEnabled}
+                        >
+                          {userId && <AppSidebar user={user} />}
+                          <KeyboardShortcutHandler />
+                          <div className="flex flex-col flex-1 min-w-0">
+                            <Header user={user} />
+                            <main className="flex flex-1 min-h-0 min-w-0 overflow-hidden">
+                              <SpacesProvider
+                                key={userId ?? 'guest'}
+                                enabled={!!userId}
+                                initialColor={initialSpaceColor}
+                              >
+                                <ArtifactRoot>{children}</ArtifactRoot>
+                              </SpacesProvider>
+                            </main>
+                          </div>
+                        </UsageBudgetProvider>
+                      </LibraryProvider>
+                    </SidebarProvider>
+                  </UserProvider>
+                </AppUserProvider>
+              </PostHogProvider>
+              <Toaster />
+              {isCloudDeployment && <Analytics />}
+              <ContentSettingsHost />
+            </ContentSettingsProvider>
           </ThemeProvider>
         </LanguageProvider>
       </body>

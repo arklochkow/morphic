@@ -3,6 +3,7 @@ import { propagateAttributes, startActiveObservation } from '@langfuse/tracing'
 import type { StreamTextOnErrorCallback } from 'ai'
 import { consumeStream, convertToModelMessages, smoothStream } from 'ai'
 
+import { buildContentInstructions } from '@/lib/agents/prompts/content-instructions'
 import {
   attachSpaceNote,
   buildSpaceInstructions
@@ -91,6 +92,7 @@ export async function createChatStreamResponse(
     isNewChat,
     searchMode,
     spaceColor,
+    descriptionSettings,
     onZeroPartError
   } = config
 
@@ -248,6 +250,7 @@ export async function createChatStreamResponse(
       )
 
       const spaceInstructions = buildSpaceInstructions(chatSpace.space)
+      const contentInstructions = buildContentInstructions(descriptionSettings)
 
       // Get the researcher agent with search mode
       streamErrorStage = 'build-agent'
@@ -259,6 +262,7 @@ export async function createChatStreamResponse(
         citationLabelSeed: nextCitationLabelNumber(messagesToModel),
         currentDraft,
         spaceInstructions,
+        contentInstructions,
         alternativesOnly: isReviseAlternativesTurn(
           messagesToModel.findLast(m => m.role === 'user') ?? { role: '' }
         )

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 
 import {
+  IconAdjustmentsHorizontal,
   IconLink as Link2,
   IconLogin as LogIn,
   IconPalette as Palette,
@@ -21,6 +22,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 
+import { useContentSettings } from '@/components/content-settings-provider'
 import { LanguageMenu } from '@/components/language-menu'
 import { T } from '@/components/language-provider'
 
@@ -28,6 +30,8 @@ import { ExternalLinkItems } from './external-link-items'
 import { ThemeMenuItems } from './theme-menu-items'
 
 export default function GuestMenu() {
+  const { openSettings } = useContentSettings()
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -48,6 +52,12 @@ export default function GuestMenu() {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => openSettings()}>
+          <IconAdjustmentsHorizontal className="size-4" />
+          <span>
+            <T text={'Content settings'} />
+          </span>
+        </DropdownMenuItem>
         <LanguageMenu />
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>

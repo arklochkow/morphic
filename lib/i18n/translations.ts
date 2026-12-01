@@ -272,7 +272,69 @@ export const russian: Record<string, string> = {
     'Произошла непредвиденная ошибка. Попробуйте снова.',
   'You have made too many requests. Please wait a moment before trying again.':
     'Слишком много запросов. Подождите немного и попробуйте снова.',
-  'The limit resets at midnight UTC.': 'Лимит сбрасывается в полночь по UTC.'
+  'The limit resets at midnight UTC.': 'Лимит сбрасывается в полночь по UTC.',
+  'Content settings': 'Настройки контента',
+  'Configure PDF export, the video title card, and how descriptions are prepared.':
+    'Настройте экспорт в PDF, титульник видео и подготовку описаний.',
+  'PDF export': 'Экспорт в PDF',
+  'The export button appears in a chat once it has messages.':
+    'Кнопка экспорта появляется в чате, когда в нём есть сообщения.',
+  'Enable PDF export': 'Включить экспорт в PDF',
+  'Page size': 'Размер страницы',
+  Orientation: 'Ориентация',
+  Portrait: 'Книжная',
+  Landscape: 'Альбомная',
+  Margins: 'Поля',
+  Compact: 'Узкие',
+  Normal: 'Обычные',
+  Wide: 'Широкие',
+  'Font size': 'Размер шрифта',
+  Small: 'Мелкий',
+  Large: 'Крупный',
+  'Include chat title': 'Включать заголовок чата',
+  'Include export date': 'Включать дату экспорта',
+  'Include research process': 'Включать процесс исследования',
+  'Search and page-fetch steps are left out when disabled.':
+    'При отключении шаги поиска и загрузки страниц не попадут в PDF.',
+  'Video title card': 'Титульник видео',
+  'A 1280x720 title card for video openings. Every element below is configurable.':
+    'Титульная карточка 1280x720 для начала видео. Каждый элемент ниже настраивается.',
+  'Enable video title card': 'Включить титульник видео',
+  Title: 'Заголовок',
+  Subtitle: 'Подзаголовок',
+  Background: 'Фон',
+  'Background color': 'Цвет фона',
+  Text: 'Текст',
+  'Text color': 'Цвет текста',
+  Accent: 'Акцент',
+  'Accent color': 'Цвет акцента',
+  Alignment: 'Выравнивание',
+  Left: 'По левому краю',
+  Center: 'По центру',
+  Right: 'По правому краю',
+  'Title size': 'Размер заголовка',
+  'Brand mark': 'Бренд',
+  'Show brand': 'Показывать бренд',
+  'Download PNG': 'Скачать PNG',
+  'Title card downloaded': 'Титульник скачан',
+  Descriptions: 'Описания',
+  'These settings shape descriptions, summaries, and video texts written by the assistant.':
+    'Эти настройки влияют на описания, резюме и тексты для видео, которые пишет ассистент.',
+  'Use page headings in descriptions':
+    'Использовать заголовки страницы в описаниях',
+  'When disabled, the assistant relies on page body text instead of source headings.':
+    'Если выключено, ассистент опирается на основной текст страницы, а не на её заголовки.',
+  'Master prompt for descriptions': 'Мастер-промпт для описаний',
+  'For example: write a 120-word video description, mention the key finding first, keep a neutral tone.':
+    'Например: напиши описание видео объёмом 120 слов, сначала главный вывод, нейтральный тон.',
+  'The master prompt is added to the assistant instructions for every chat. A direct request in a message still takes precedence.':
+    'Мастер-промпт добавляется к инструкциям ассистента во всех чатах. Прямая просьба в сообщении всё равно имеет приоритет.',
+  'Reset to defaults': 'Сбросить настройки',
+  'Content settings reset': 'Настройки контента сброшены',
+  Done: 'Готово',
+  'Export to PDF': 'Экспорт в PDF',
+  'Could not start PDF export': 'Не удалось запустить экспорт в PDF',
+  Morphic: 'Morphic'
 }
 
 export function translate(locale: Locale, text: string): string {

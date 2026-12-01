@@ -209,7 +209,10 @@ export function ChatMessages({
         sections.length > 0 ? 'flex-1 overflow-y-auto' : ''
       )}
     >
-      <div className="relative mx-auto w-full max-w-full md:max-w-3xl px-4">
+      <div
+        id="chat-print-content"
+        className="relative mx-auto w-full max-w-full md:max-w-3xl px-4"
+      >
         {ownerInstructions && sections.length > 0 && (
           <p className="mb-4 text-xs text-muted-foreground">
             This chat follows custom instructions from its owner.

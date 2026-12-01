@@ -76,6 +76,11 @@ export async function POST(req: Request) {
     const usageAttemptId: unknown = body.usageAttemptId
     const spaceColor =
       typeof body.spaceColor === 'string' ? body.spaceColor : undefined
+    const descriptionSettings = {
+      masterPrompt:
+        typeof body.masterPrompt === 'string' ? body.masterPrompt : undefined,
+      usePageHeadings: body.usePageHeadings !== false
+    }
 
     // Normalize the message id up front so persistence and analytics agree on it.
     if (message && !message.id) {
@@ -444,7 +449,8 @@ export async function POST(req: Request) {
         model: selectedModel,
         abortSignal,
         searchMode,
-        chatId
+        chatId,
+        descriptionSettings
       })
     } else {
       try {
@@ -459,6 +465,7 @@ export async function POST(req: Request) {
           isNewChat,
           searchMode,
           spaceColor,
+          descriptionSettings,
           onZeroPartError: refundUsageOnce
         })
       } catch (error) {

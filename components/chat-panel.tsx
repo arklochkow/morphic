@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore
@@ -15,7 +16,9 @@ import {
   IconArrowsDiagonal as ArrowsDiagonal,
   IconArrowUp as ArrowUp,
   IconChevronDown as ChevronDown,
+  IconDownload,
   IconFileText as FileText,
+  IconFileTypePdf,
   IconLibrary as LibraryIcon,
   IconMessageCirclePlus as MessageCirclePlus,
   IconPaperclip as Paperclip,
@@ -26,6 +29,8 @@ import {
 import { toast } from 'sonner'
 
 import { captureClient } from '@/lib/analytics/posthog-client'
+import { exportChatToPdf, formatPdfDate } from '@/lib/content/export-pdf'
+import { downloadVideoTitleCard } from '@/lib/content/video-title-card'
 import { SHORTCUT_EVENTS } from '@/lib/keyboard-shortcuts'
 import {
   isAdaptiveModeAuthBlocked,
@@ -51,6 +56,7 @@ import { stripMarkdownText } from '@/lib/utils/markdown'
 import { T, useTranslation } from '@/components/language-provider'
 
 import { useArtifact } from './artifact/artifact-context'
+import { VideoTitleCardPreview } from './content/video-title-card-preview'
 import { useLibrary } from './library/library-context'
 import { LibraryPickerDialog } from './library/library-picker-dialog'
 import { SpaceHomeLogo } from './spaces/space-home-logo'
@@ -70,6 +76,7 @@ import {
   TooltipTrigger
 } from './ui/tooltip'
 import { ActionButtons } from './action-buttons'
+import { useContentSettings } from './content-settings-provider'
 import { MessageNavigationDots } from './message-navigation-dots'
 import { ModelSelectorClient } from './model-selector-client'
 import { SearchModeSelector } from './search-mode-selector'
@@ -155,6 +162,7 @@ export function ChatPanel({
   sections = []
 }: ChatPanelProps) {
   const { t } = useTranslation()
+  const { settings } = useContentSettings()
 
   const router = useRouter()
   const { editor: spaceEditor } = useSpaces()
@@ -162,6 +170,24 @@ export function ChatPanel({
   const hiddenBySettings = (
     messages.length === 0 && spaceEditor ? { inert: true } : {}
   ) as React.HTMLAttributes<HTMLElement>
+
+  const pdfTitle = useMemo(() => {
+    const firstUserMessage = messages.find(message => message.role === 'user')
+    const text = firstUserMessage?.parts
+      .filter(part => part.type === 'text')
+      .map(part => part.text)
+      .join(' ')
+      .trim()
+    return text ? text.slice(0, 80) : t('Morphic')
+  }, [messages, t])
+
+  const handleExportPdf = useCallback(async () => {
+    const started = await exportChatToPdf(settings.pdf, {
+      title: pdfTitle,
+      date: formatPdfDate()
+    })
+    if (!started) toast.error(t('Could not start PDF export'))
+  }, [pdfTitle, settings.pdf, t])
   const panelRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -459,6 +485,29 @@ export function ChatPanel({
           : 'px-4 md:px-6'
       )}
     >
+      {messages.length === 0 && settings.videoTitle.enabled && (
+        <div className="mb-5 w-full max-w-md" {...hiddenBySettings}>
+          <VideoTitleCardPreview
+            settings={settings.videoTitle}
+            className="w-full rounded-xl border border-border shadow-sm"
+          />
+          <div className="mt-2 flex justify-end">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="gap-2"
+              onClick={() => {
+                downloadVideoTitleCard(settings.videoTitle)
+                toast.success(t('Title card downloaded'))
+              }}
+            >
+              <IconDownload className="size-4" />
+              <T text={'Download PNG'} />
+            </Button>
+          </div>
+        </div>
+      )}
       {messages.length === 0 && (
         <div
           className="mb-6 md:mb-10 flex flex-col items-center gap-2 md:gap-4"
@@ -937,6 +986,19 @@ export function ChatPanel({
             <div className="flex items-center gap-2">
               {!isCloudDeployment && modelSelectorData && (
                 <ModelSelectorClient data={modelSelectorData} />
+              )}
+              {messages.length > 0 && settings.pdf.enabled && (
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={handleExportPdf}
+                  className="shrink-0 size-8 md:size-10 rounded-full"
+                  type="button"
+                  title={t('Export to PDF')}
+                  aria-label={t('Export to PDF')}
+                >
+                  <IconFileTypePdf className="size-4" />
+                </Button>
               )}
               {messages.length > 0 && (
                 <Button

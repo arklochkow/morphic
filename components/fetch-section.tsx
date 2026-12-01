@@ -132,7 +132,7 @@ export function FetchSection({
   )
 
   return (
-    <div className="relative">
+    <div className="relative" data-print-block="research">
       {/* Rails for header - show based on position */}
       {borderless && (
         <>

@@ -174,7 +174,11 @@ describe('POST /api/chat guest message validation', () => {
       model,
       abortSignal: expect.any(AbortSignal),
       searchMode: 'quick',
-      chatId: undefined
+      chatId: undefined,
+      descriptionSettings: {
+        masterPrompt: undefined,
+        usePageHeadings: true
+      }
     })
   })
 
