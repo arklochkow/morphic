@@ -56,6 +56,7 @@ import { Button } from './ui/button'
 import { Card, CardDescription, CardFooter, CardHeader } from './ui/card'
 import { ChatMessages } from './chat-messages'
 import { ChatPanel } from './chat-panel'
+import { useContentSettings } from './content-settings-provider'
 import { DefaultSkeleton } from './default-skeleton'
 import { DragOverlay } from './drag-overlay'
 import { ErrorModal } from './error-modal'
@@ -167,6 +168,7 @@ export function Chat({
 
   const user = useAppUser()
   const spaces = useSpaces()
+  const { settings: contentSettings } = useContentSettings()
   const { store, entry } = useMemo(() => {
     const store =
       isGuest || typeof window === 'undefined' ? new ChatStore() : chatStore
@@ -331,19 +333,16 @@ export function Chat({
           }
         }
         store.attachHandlers(entry, handlers)
-        const request = sendMessage(
-          message,
-          tracksUsage || spaceColor
-            ? {
-                ...options,
-                body: {
-                  ...options?.body,
-                  ...(spaceColor && { spaceColor }),
-                  ...(tracksUsage && { usageAttemptId: generateId() })
-                }
-              }
-            : options
-        )
+        const request = sendMessage(message, {
+          ...options,
+          body: {
+            ...options?.body,
+            ...(spaceColor && { spaceColor }),
+            ...(tracksUsage && { usageAttemptId: generateId() }),
+            masterPrompt: contentSettings.description.masterPrompt,
+            usePageHeadings: contentSettings.description.usePageHeadings
+          }
+        })
 
         if (tracksUsage && usageBudgetEnabled) {
           consumeUsage(
@@ -371,6 +370,7 @@ export function Chat({
       isGuest,
       sendMessage,
       spaces,
+      contentSettings,
       showAdaptiveModeAuthModal,
       store,
       usageBudgetEnabled,

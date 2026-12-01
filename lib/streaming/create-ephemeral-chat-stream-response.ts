@@ -3,6 +3,7 @@ import { propagateAttributes, startActiveObservation } from '@langfuse/tracing'
 import type { StreamTextOnErrorCallback, UIMessage } from 'ai'
 import { consumeStream, convertToModelMessages, smoothStream } from 'ai'
 
+import { buildContentInstructions } from '@/lib/agents/prompts/content-instructions'
 import { researcher } from '@/lib/agents/researcher'
 import { buildDraftVersions, currentDraftVersion } from '@/lib/draft/draft'
 import { isReviseAlternativesTurn } from '@/lib/draft/revise'
@@ -55,7 +56,7 @@ import { langfuseSpanProcessor } from '@/instrumentation'
 
 type EphemeralStreamConfig = Pick<
   BaseStreamConfig,
-  'model' | 'abortSignal' | 'searchMode'
+  'model' | 'abortSignal' | 'searchMode' | 'descriptionSettings'
 > & {
   messages: UIMessage[]
   chatId?: string
@@ -64,7 +65,14 @@ type EphemeralStreamConfig = Pick<
 export async function createEphemeralChatStreamResponse(
   config: EphemeralStreamConfig
 ): Promise<Response> {
-  const { messages, model, abortSignal, searchMode, chatId } = config
+  const {
+    messages,
+    model,
+    abortSignal,
+    searchMode,
+    chatId,
+    descriptionSettings
+  } = config
 
   if (!messages || messages.length === 0) {
     return new Response('messages are required', {
@@ -194,6 +202,7 @@ export async function createEphemeralChatStreamResponse(
         searchMode,
         citationLabelSeed: nextCitationLabelNumber(messages),
         currentDraft,
+        contentInstructions: buildContentInstructions(descriptionSettings),
         alternativesOnly: isReviseAlternativesTurn(
           messages.findLast(m => m.role === 'user') ?? { role: '' }
         )

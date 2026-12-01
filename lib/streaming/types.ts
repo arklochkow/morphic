@@ -1,5 +1,7 @@
 import { UIMessage } from '@ai-sdk/react'
 
+import type { DescriptionSettings } from '@/lib/content/settings'
+
 import { Model } from '../types/models'
 import { SearchMode } from '../types/search'
 
@@ -14,5 +16,6 @@ export interface BaseStreamConfig {
   isNewChat?: boolean
   searchMode?: SearchMode
   spaceColor?: string
+  descriptionSettings?: Partial<DescriptionSettings>
   onZeroPartError?: () => Promise<void>
 }

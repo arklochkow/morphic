@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 import {
+  IconAdjustmentsHorizontal,
   IconChartBar as ChartBar,
   IconLink as Link2,
   IconLogout as LogOut,
@@ -30,6 +31,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 import { AccountSettingsDialog } from '@/components/account-settings-dialog'
+import { useContentSettings } from '@/components/content-settings-provider'
 import { LanguageMenu } from '@/components/language-menu'
 import { T } from '@/components/language-provider'
 import { useUsageBudget } from '@/components/usage-budget-provider'
@@ -47,6 +49,7 @@ export default function UserMenu({ user }: UserMenuProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const [usageOpen, setUsageOpen] = useState(false)
+  const { openSettings } = useContentSettings()
   const { usage, isLow, isExhausted, refreshUsage } = useUsageBudget()
   const userName = user.name || 'User'
   const avatarUrl = user.image ?? undefined
@@ -75,6 +78,11 @@ export default function UserMenu({ user }: UserMenuProps) {
   const handleOpenAccount = () => {
     setMenuOpen(false)
     window.setTimeout(() => setAccountOpen(true), 0)
+  }
+
+  const handleOpenContent = () => {
+    setMenuOpen(false)
+    window.setTimeout(() => openSettings(), 0)
   }
 
   const handleOpenUsage = () => {
@@ -136,6 +144,17 @@ export default function UserMenu({ user }: UserMenuProps) {
             <UserRound className="size-4" />
             <span>
               <T text={'Account'} />
+            </span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={event => {
+              event.preventDefault()
+              handleOpenContent()
+            }}
+          >
+            <IconAdjustmentsHorizontal className="size-4" />
+            <span>
+              <T text={'Content settings'} />
             </span>
           </DropdownMenuItem>
           {user.role === 'admin' && (

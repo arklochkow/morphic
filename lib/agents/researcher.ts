@@ -81,7 +81,8 @@ export function createResearcher({
   citationLabelSeed,
   currentDraft = null,
   alternativesOnly = false,
-  spaceInstructions = ''
+  spaceInstructions = '',
+  contentInstructions = ''
 }: {
   model: string
   modelConfig?: Model
@@ -91,6 +92,7 @@ export function createResearcher({
   currentDraft?: DraftVersion | null
   alternativesOnly?: boolean
   spaceInstructions?: string
+  contentInstructions?: string
 }) {
   try {
     // Date only: a second-precision timestamp sits at the head of the prompt
@@ -159,7 +161,9 @@ export function createResearcher({
     // Create ToolLoopAgent with all configuration
     const agent = new ToolLoopAgent({
       model: getModel(model),
-      instructions: `${systemPrompt}${spaceInstructions ? `\n\n${spaceInstructions}` : ''}\nCurrent date: ${currentDate}`,
+      instructions: `${systemPrompt}${
+        spaceInstructions ? `\n\n${spaceInstructions}` : ''
+      }${contentInstructions ? `\n\n${contentInstructions}` : ''}\nCurrent date: ${currentDate}`,
       tools,
       activeTools: activeToolsList,
       stopWhen: isStepCount(maxSteps),

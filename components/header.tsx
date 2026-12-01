@@ -4,14 +4,17 @@
 import React, { useState } from 'react'
 import { usePathname } from 'next/navigation'
 
+import { IconSettings } from '@tabler/icons-react'
+
 import type { AppUser } from '@/lib/auth/types'
 import { cn } from '@/lib/utils'
 
 import { useSidebar } from '@/components/ui/sidebar'
 
-import { T } from '@/components/language-provider'
+import { T, useTranslation } from '@/components/language-provider'
 
 import { Button } from './ui/button'
+import { useContentSettings } from './content-settings-provider'
 import { FeedbackModal } from './feedback-modal'
 // import { Button } from './ui/button' // No longer needed directly here for Sign In button
 import GuestMenu from './guest-menu' // Import the new GuestMenu component
@@ -23,6 +26,8 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ user }) => {
   const { open } = useSidebar()
+  const { t } = useTranslation()
+  const { openSettings } = useContentSettings()
   const pathname = usePathname()
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const isRootPage = pathname === '/'
@@ -40,6 +45,15 @@ export const Header: React.FC<HeaderProps> = ({ user }) => {
         <div></div>
 
         <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={openSettings}
+            aria-label={t('Content settings')}
+            title={t('Content settings')}
+          >
+            <IconSettings className="size-4" />
+          </Button>
           {isRootPage && (
             <Button
               variant="outline"
