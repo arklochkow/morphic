@@ -183,6 +183,12 @@ function prepareContent(settings: PdfExportSettings): string | null {
     .querySelectorAll('button, input, textarea, select, [role="button"]')
     .forEach(node => node.remove())
 
+  // The latest section carries a viewport-sized inline min-height for the
+  // scrolling chat; on paper it would leave a blank page.
+  clone
+    .querySelectorAll<HTMLElement>('.chat-section')
+    .forEach(node => node.style.removeProperty('min-height'))
+
   if (!settings.includeResearch) {
     clone
       .querySelectorAll('[data-print-block="research"]')
