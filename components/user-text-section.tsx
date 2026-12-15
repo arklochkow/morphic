@@ -13,6 +13,7 @@ import {
 
 import { cn } from '@/lib/utils'
 import { stripMarkdownText } from '@/lib/utils/markdown'
+import { hasCoarsePointer } from '@/lib/utils/pointer'
 
 import { T } from '@/components/language-provider'
 
@@ -160,6 +161,13 @@ export const UserTextSection: React.FC<UserTextSectionProps> = ({
           textarea.selectionStart = textarea.selectionEnd = start + 1
         })
       }
+      return
+    }
+
+    // An on-screen keyboard has no Shift to hold, and its return key
+    // promises a new line: leave the key to the textarea. The Save button
+    // submits.
+    if (hasCoarsePointer()) {
       return
     }
 

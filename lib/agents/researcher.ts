@@ -14,6 +14,7 @@ import { createSearchTool } from '../tools/search'
 import { createTodoTools } from '../tools/todo'
 import { SearchMode } from '../types/search'
 import { createCitationLabelAllocator } from '../utils/citation'
+import { getKnownMaxAllowedTokens } from '../utils/context-window'
 import { getModel } from '../utils/registry'
 import { isTracingEnabled } from '../utils/telemetry'
 
@@ -21,6 +22,18 @@ import {
   getAdaptiveModePrompt,
   QUICK_MODE_PROMPT
 } from './prompts/search-mode-prompts'
+
+export const RESEARCH_STEP_TOKEN_RESERVE = 4096
+
+export function shouldDisableResearchTools(
+  inputTokens: number | undefined,
+  maxInputTokens: number,
+  reserveTokens = RESEARCH_STEP_TOKEN_RESERVE
+): boolean {
+  return (
+    inputTokens !== undefined && maxInputTokens - inputTokens < reserveTokens
+  )
+}
 
 // Enhanced wrapper function with better type safety and streaming support
 function wrapSearchToolForQuickMode<
@@ -156,7 +169,15 @@ export function createResearcher({
               promptCacheKey: chatId
             }
           }
-        : modelConfig?.providerOptions
+        : modelConfig?.providerId === 'anthropic'
+          ? {
+              ...modelConfig.providerOptions,
+              anthropic: {
+                ...modelConfig.providerOptions?.anthropic,
+                cacheControl: { type: 'ephemeral' }
+              }
+            }
+          : modelConfig?.providerOptions
 
     // Create ToolLoopAgent with all configuration
     const agent = new ToolLoopAgent({
@@ -167,6 +188,23 @@ export function createResearcher({
       tools,
       activeTools: activeToolsList,
       stopWhen: isStepCount(maxSteps),
+      prepareStep: ({ steps }) => {
+        const inputTokens = steps.at(-1)?.usage.inputTokens
+        const maxInputTokens = modelConfig
+          ? getKnownMaxAllowedTokens(modelConfig)
+          : undefined
+
+        if (
+          maxInputTokens !== undefined &&
+          shouldDisableResearchTools(inputTokens, maxInputTokens)
+        ) {
+          // Keep the model available to answer with gathered research, but
+          // retain tool definitions for prompt-cache reuse while preventing a
+          // new tool result from pushing the prompt over its known limit.
+          return { toolChoice: 'none' }
+        }
+        return undefined
+      },
       ...(providerOptions && { providerOptions }),
       runtimeContext: {
         modelId: model,
